@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Submission & Evaluation Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      overflow-x: hidden;
+      transition: background 0.8s ease, color 0.8s ease;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent),
+                  radial-gradient(circle at 80% 80%, rgba(255, 119, 168, 0.3), transparent);
+      pointer-events: none;
+      z-index: 0;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% {
+        background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent),
+                    radial-gradient(circle at 80% 80%, rgba(255, 119, 168, 0.3), transparent);
+      }
+      50% {
+        background: radial-gradient(circle at 80% 50%, rgba(255, 119, 168, 0.3), transparent),
+                    radial-gradient(circle at 20% 20%, rgba(120, 119, 198, 0.3), transparent);
+      }
+    }
+
+    /* Floating Particles */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 50px 50px, 80px 80px;
+      background-position: 0 0, 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+      animation: particleFloat 20s linear infinite;
+    }
+
+    @keyframes particleFloat {
+      0% {
+        transform: translateY(0);
+      }
+      100% {
+        transform: translateY(-100px);
+      }
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      z-index: 1000;
+      transition: background 0.4s ease, padding 0.3s ease;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+    }
+
+    header.scrolled {
+      background: rgba(255,255,255,0.25);
+      padding: 15px 8%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+      letter-spacing: 0.5px;
+      animation: fadeInDown 1s ease;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      animation: fadeInDown 1s ease 0.3s backwards;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #fff;
+      font-weight: 500;
+      font-size: 1rem;
+      position: relative;
+      padding: 8px 12px;
+      transition: color 0.3s, transform 0.2s;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, #fff, #ffd700);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.1);
+    }
+
+    nav a:hover::after,
+    nav a.active::after {
+      width: 80%;
+    }
+
+    /* Dark mode toggle */
+    #mode-toggle {
+      border: 2px solid rgba(255,255,255,0.5);
+      padding: 8px 18px;
+      border-radius: 25px;
+      cursor: pointer;
+      color: #fff;
+      transition: all 0.3s;
+      background: rgba(255,255,255,0.1);
+      font-size: 1.2rem;
+      backdrop-filter: blur(10px);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    #mode-toggle:hover {
+      background: rgba(255,255,255,0.3);
+      border-color: #fff;
+      transform: rotate(20deg) scale(1.1);
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+      animation: none;
+    }
+
+    /* ===== MAIN SECTION ===== */
+    main {
+      margin-top: 100px;
+      min-height: calc(100vh - 160px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      padding: 40px 20px;
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    main.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    main h2 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      line-height: 1.3;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+      background: linear-gradient(45deg, #fff, #ffd700, #fff, #ffd700);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientText 3s ease infinite;
+    }
+
+    @keyframes gradientText {
+      0%, 100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    main p {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      line-height: 1.8;
+      font-size: 1.15rem;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease 0.5s backwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    main button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.3);
+      padding: 14px 40px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.05rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+      animation: bounceIn 1s ease 0.8s backwards;
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+      70% {
+        transform: scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    main button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    main button:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    main button:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      border-color: rgba(255,255,255,0.6);
+    }
+
+    main button span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 30px;
+      background: rgba(0,0,0,0.2);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 0.95rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      z-index: 1;
+    }
+
+    footer p {
+      margin: 0;
+      opacity: 0.9;
+    }
+
+    /* ===== DARK MODE ===== */
+    body.dark {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #e6edf3;
+    }
+
+    body.dark::before {
+      background: radial-gradient(circle at 20% 50%, rgba(58, 88, 139, 0.3), transparent),
+                  radial-gradient(circle at 80% 80%, rgba(88, 66, 124, 0.3), transparent);
+    }
+
+    body.dark nav a {
+      color: #e6edf3;
+    }
+
+    body.dark header {
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    body.dark header h1 {
+      color: #fff;
+    }
+
+    body.dark main button {
+      background: linear-gradient(135deg, #7f53ac 0%, #657ced 100%);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 768px) {
+      header {
+        padding: 15px 5%;
+      }
+      nav {
+        gap: 10px;
+      }
+      header h1 {
+        font-size: 1.4rem;
+      }
+      main h2 {
+        font-size: 2rem;
+      }
+      main p {
+        font-size: 1rem;
+      }
+      main button {
+        padding: 10px 25px;
+      }
+    }
+
+    /* Typing animation */
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    .typing {
+      display: inline-block;
+      border-right: 3px solid #ffd700;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: typing 4s steps(30, end) forwards, blink 0.75s step-end infinite;
+    }
+
+    /* Glowing pulse effect for buttons */
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      }
+      50% {
+        box-shadow: 0 8px 40px rgba(102, 126, 234, 0.6), 0 0 30px rgba(118, 75, 162, 0.4);
+      }
+    }
+
+    /* Contact item spacing and link styles */
+    .contact-item {
+      margin: 10px 0;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .contact-item a {
+      color: #fff;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(255,255,255,0.15);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .contact-item a:hover {
+      color: #ffd700;
+      border-color: rgba(255,215,0,0.6);
+    }
+
+    main button.pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Shake animation for errors or attention */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    /* Zoom in animation */
+    @keyframes zoomIn {
+      from {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Slide in from left */
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Slide in from right */
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Rotating border animation */
+    @keyframes rotateBorder {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Feature cards animation class */
+    .feature-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 30px;
+      margin: 20px;
+      transition: all 0.4s ease;
+      animation: fadeIn 1s ease backwards;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      background: rgba(255,255,255,0.15);
+    }
+
+    /* Emoji bounce */
+    @keyframes emojiBounce {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.3);
+      }
+    }
+
+    .emoji-animate {
+      display: inline-block;
+      animation: emojiBounce 1s ease infinite;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Project Portal</h1>
+    <nav>
+      <a data-page="home" class="active">Home</a>
+      <a data-page="features">Features</a>
+      <a data-page="login">Login</a>
+      <a data-page="contact">Contact</a>
+    </nav>
+    <div id="mode-toggle">🌙</div>
+  </header>
+
+  <main id="content" class="active"></main>
+
+  <footer>
+    <p>© 2025 Project Submission & Evaluation Portal | Designed by Sriram</p>
+  </footer>
+
+  <script>
+    // ===== PAGE CONTENTS =====
+    const pages = {
+      home: `
+        <h2 class="typing">Welcome to the Project Submission & Evaluation Portal</h2>
+        <p>Submit your projects, get evaluated, and track progress seamlessly — an all-in-one platform for students and evaluators.</p>
+        <button class="pulse" onclick="navigate('login')"><span>Get Started</span></button>
+      `,
+      features: `
+        <h2>Our Key Features</h2>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; max-width: 900px; margin: 0 auto;">
+          <div class="feature-card" style="flex: 1; min-width: 250px; animation-delay: 0.2s;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">
+              <span class="emoji-animate">🧑‍🎓</span>
+            </div>
+            <h3 style="margin-bottom: 10px;">Student Dashboard</h3>
+            <p style="font-size: 0.95rem;">Upload and track your project submissions with ease</p>
+          </div>
+          <div class="feature-card" style="flex: 1; min-width: 250px; animation-delay: 0.4s;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">
+              <span class="emoji-animate" style="animation-delay: 0.3s;">👩‍🏫</span>
+            </div>
+            <h3 style="margin-bottom: 10px;">Evaluator Panel</h3>
+            <p style="font-size: 0.95rem;">Grade projects and provide detailed feedback</p>
+          </div>
+          <div class="feature-card" style="flex: 1; min-width: 250px; animation-delay: 0.6s;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">
+              <span class="emoji-animate" style="animation-delay: 0.6s;">🧾</span>
+            </div>
+            <h3 style="margin-bottom: 10px;">Admin Control</h3>
+            <p style="font-size: 0.95rem;">Manage users and generate comprehensive reports</p>
+          </div>
+        </div>
+        <p style="margin-top: 30px;">Built for speed, security, and efficiency.</p>
+      `,
+      login: `
+        <h2>Login to Your Dashboard</h2>
+        <p>Access your account to submit or evaluate projects.</p>
+        <button class="pulse" onclick="alert('Redirecting to login system...')"><span>Login Now</span></button>
+      `,
+      contact: `
+        <h2>Contact Us</h2>
+        <div class="contact-item">
+          <span class="emoji-animate">📧</span>
+          <a href="mailto:srijaisree252@gmail.com">srijaisree252@gmail.com</a>
+        </div>
+        <div class="contact-item">
+          <span class="emoji-animate" style="animation-delay: 0.3s;">📞</span>
+          <a href="tel:+918015287996">+91 80152 87996</a>
+        </div>
+        <p style="margin-top:18px;">We're here to assist you 24/7.</p>
+      `
+    };
+
+    const content = document.getElementById("content");
+    const links = document.querySelectorAll("nav a");
+
+    // ===== NAVIGATION =====
+    function navigate(page) {
+      content.classList.remove("active");
+      setTimeout(() => {
+        content.innerHTML = pages[page];
+        content.classList.add("active");
+      }, 300);
+
+      links.forEach(a => a.classList.remove("active"));
+      document.querySelector(`[data-page='${page}']`).classList.add("active");
+    }
+
+    // Default home page
+    navigate("home");
+
+    // Add navigation handlers
+    links.forEach(link => {
+      link.addEventListener("click", () => navigate(link.dataset.page));
+    });
+
+    // ===== DARK MODE TOGGLE =====
+    const toggle = document.getElementById("mode-toggle");
+    toggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      toggle.textContent = document.body.classList.contains("dark") ? "☀" : "🌙";
+    });
+
+    // ===== SCROLL HEADER EFFECT =====
+    window.addEventListener("scroll", () => {
+      document.querySelector("header").classList.toggle("scrolled", window.scrollY > 50);
+    });
+  </script>
+</body>
+</html>

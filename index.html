@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Submission & Evaluation Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      overflow-x: hidden;
+      transition: background 0.8s ease, color 0.8s ease;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent),
+                  radial-gradient(circle at 80% 80%, rgba(255, 119, 168, 0.3), transparent);
+      pointer-events: none;
+      z-index: 0;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% {
+        background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent),
+                    radial-gradient(circle at 80% 80%, rgba(255, 119, 168, 0.3), transparent);
+      }
+      50% {
+        background: radial-gradient(circle at 80% 50%, rgba(255, 119, 168, 0.3), transparent),
+                    radial-gradient(circle at 20% 20%, rgba(120, 119, 198, 0.3), transparent);
+      }
+    }
+
+    /* Floating Particles */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 50px 50px, 80px 80px;
+      background-position: 0 0, 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+      animation: particleFloat 20s linear infinite;
+    }
+
+    @keyframes particleFloat {
+      0% {
+        transform: translateY(0);
+      }
+      100% {
+        transform: translateY(-100px);
+      }
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      z-index: 1000;
+      transition: background 0.4s ease, padding 0.3s ease;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+    }
+
+    header.scrolled {
+      background: rgba(255,255,255,0.25);
+      padding: 15px 8%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+      letter-spacing: 0.5px;
+      animation: fadeInDown 1s ease;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      animation: fadeInDown 1s ease 0.3s backwards;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #fff;
+      font-weight: 500;
+      font-size: 1rem;
+      position: relative;
+      padding: 8px 12px;
+      transition: color 0.3s, transform 0.2s;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, #fff, #ffd700);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.1);
+    }
+
+    nav a:hover::after,
+    nav a.active::after {
+      width: 80%;
+    }
+
+    /* Dark mode toggle */
+    #mode-toggle {
+      border: 2px solid rgba(255,255,255,0.5);
+      padding: 8px 18px;
+      border-radius: 25px;
+      cursor: pointer;
+      color: #fff;
+      transition: all 0.3s;
+      background: rgba(255,255,255,0.1);
+      font-size: 1.2rem;
+      backdrop-filter: blur(10px);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    #mode-toggle:hover {
+      background: rgba(255,255,255,0.3);
+      border-color: #fff;
+      transform: rotate(20deg) scale(1.1);
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+      animation: none;
+    }
+
+    /* ===== MAIN SECTION ===== */
+    main {
+      margin-top: 100px;
+      min-height: calc(100vh - 160px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      padding: 40px 20px;
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    main.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    main h2 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      line-height: 1.3;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+      background: linear-gradient(45deg, #fff, #ffd700, #fff, #ffd700);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientText 3s ease infinite;
+    }
+
+    @keyframes gradientText {
+      0%, 100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    main p {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      line-height: 1.8;
+      font-size: 1.15rem;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease 0.5s backwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    main button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.3);
+      padding: 14px 40px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.05rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+      animation: bounceIn 1s ease 0.8s backwards;
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+      70% {
+        transform: scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    main button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    main button:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    main button:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      border-color: rgba(255,255,255,0.6);
+    }
+
+    main button span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 30px;
+      background: rgba(0,0,0,0.2);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 0.95rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      z-index: 1;
+    }
+
+    footer p {
+      margin: 0;
+      opacity: 0.9;
+    }
+
+    /* ===== DARK MODE ===== */
+    body.dark {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #e6edf3;
+    }
+
+    body.dark::before {
+      background: radial-gradient(circle at 20% 50%, rgba(58, 88, 139, 0.3), transparent),
+                  radial-gradient(circle at 80% 80%, rgba(88, 66, 124, 0.3), transparent);
+    }
+
+    body.dark nav a {
+      color: #e6edf3;
+    }
+
+    body.dark header {
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    body.dark header h1 {
+      color: #fff;
+    }
+
+    body.dark main button {
+      background: linear-gradient(135deg, #7f53ac 0%, #657ced 100%);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 768px) {
+      header {
+        padding: 15px 5%;
+      }
+      nav {
+        gap: 10px;
+      }
+      header h1 {
+        font-size: 1.4rem;
+      }
+      main h2 {
+        font-size: 2rem;
+      }
+      main p {
+        font-size: 1rem;
+      }
+      main button {
+        padding: 10px 25px;
+      }
+    }
+
+    /* Typing animation */
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    .typing {
+      display: inline-block;
+      border-right: 3px solid #ffd700;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: typing 4s steps(30, end) forwards, blink 0.75s step-end infinite;
+    }
+
+    /* Glowing pulse effect for buttons */
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      }
+      50% {
+        box-shadow: 0 8px 40px rgba(102, 126, 234, 0.6), 0 0 30px rgba(118, 75, 162, 0.4);
+      }
+    }
+
+    /* Contact item spacing and link styles */
+    .contact-item {
+      margin: 10px 0;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .contact-item a {
+      color: #fff;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(255,255,255,0.15);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .contact-item a:hover {
+      color: #ffd700;
+      border-color: rgba(255,215,0,0.6);
+    }
+
+    main button.pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Shake animation for errors or attention */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    /* Zoom in animation */
+    @keyframes zoomIn {
+      from {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Slide in from left */
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Slide in from right */
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Rotating border animation */
+    @keyframes rotateBorder {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Feature cards animation class */
+    .feature-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 30px;
+      margin: 20px;
+      transition: all 0.4s ease;
+      animation: fadeIn 1s ease backwards;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      background: rgba(255,255,255,0.15);
+    }
+
+    /* Emoji bounce */
+    @keyframes emojiBounce {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.3);
+      }
+    }
+
+    .emoji-animate {
+      display: inline-block;
+      animation: emojiBounce 1s ease infinite;
+    }
+
+    /* ===== LOGIN FORM STYLES ===== */
+    .auth-container {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 450px;
+      width: 90%;
+      animation: zoomIn 0.5s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .auth-container h2 {
+      margin-bottom: 25px;
+      font-size: 2.2rem;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .form-group input::placeholder {
+      color: rgba(255,255,255,0.6);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: rgba(255,255,255,0.6);
+      background: rgba(255,255,255,0.15);
+      box-shadow: 0 0 15px rgba(255,255,255,0.2);
+    }
+
+    .form-group select {
+      cursor: pointer;
+    }
+
+    .form-group select option {
+      background: #667eea;
+      color: #fff;
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .auth-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      border-color: rgba(255,255,255,0.6);
+    }
+
+    .switch-auth {
+      margin-top: 20px;
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.8);
+      text-align: center;
+    }
+
+    .switch-auth a {
+      color: #ffd700;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    .switch-auth a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+      animation: slideInDown 0.3s ease;
+    }
+
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .alert.success {
+      background: rgba(40, 167, 69, 0.3);
+      border: 1px solid rgba(40, 167, 69, 0.5);
+      color: #fff;
+    }
+
+    .alert.error {
+      background: rgba(220, 53, 69, 0.3);
+      border: 1px solid rgba(220, 53, 69, 0.5);
+      color: #fff;
+    }
+
+    body.dark .form-group input,
+    body.dark .form-group select {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Project Portal</h1>
+    <nav>
+      <a data-page="home" class="active">Home</a>
+      <a data-page="features">Features</a>
+      <a data-page="login">Login</a>
+      <a data-page="register">Register</a>
+      <a data-page="contact">Contact</a>
+    </nav>
+    <div id="mode-toggle">🌙</div>
+  </header>
+
+  <main id="content" class="active"></main>
+
+  <footer>
+    <p>© 2025 Project Submission & Evaluation Portal | Designed by Sriram</p>
+  </footer>
+
+  <script>
+    // ===== PAGE CONTENTS =====
+    const pages = {
+      home: `
+        <h2 class="typing">Welcome to the Project Submission & Evaluation Portal</h2>
+        <p>Submit your projects, get evaluated, and track progress seamlessly — an all-in-one platform for students and evaluators.</p>
+        <button class="pulse" onclick="navigate('login')"><span>Get Started</span></button>
+      `,
+      features: `
+        <h2>Our Key Features</h2>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; max-width: 900px; margin: 0 auto;">
+          <div class="feature-card" style="flex: 1; min-width: 250px; animation-delay: 0.2s;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">
+              <span class="emoji-animate">🧑‍🎓</span>
+            </div>
+            <h3 style="margin-bottom: 10px;">Student Dashboard</h3>
+            <p style="font-size: 0.95rem;">Upload and track your project submissions with ease</p>
+          </div>
+          <div class="feature-card" style="flex: 1; min-width: 250px; animation-delay: 0.4s;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">
+              <span class="emoji-animate" style="animation-delay: 0.3s;">👩‍🏫</span>
+            </div>
+            <h3 style="margin-bottom: 10px;">Evaluator Panel</h3>
+            <p style="font-size: 0.95rem;">Grade projects and provide detailed feedback</p>
+          </div>
+          <div class="feature-card" style="flex: 1; min-width: 250px; animation-delay: 0.6s;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">
+              <span class="emoji-animate" style="animation-delay: 0.6s;">🧾</span>
+            </div>
+            <h3 style="margin-bottom: 10px;">Admin Control</h3>
+            <p style="font-size: 0.95rem;">Manage users and generate comprehensive reports</p>
+          </div>
+        </div>
+        <p style="margin-top: 30px;">Built for speed, security, and efficiency.</p>
+      `,
+      login: `
+        <div class="auth-container">
+          <h2>Login</h2>
+          <div id="login-alert"></div>
+          <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="login-email" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="login-password" placeholder="Enter your password" required>
+            </div>
+            <div style="text-align: right; margin-bottom: 15px;">
+              <a onclick="navigate('forgot')" style="color: #ffd700; cursor: pointer; text-decoration: none; font-size: 0.9rem; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ffd700'">
+                Forgot Password?
+              </a>
+            </div>
+            <button type="submit" class="auth-btn"><span>Login</span></button>
+          </form>
+          <div class="switch-auth">
+            Don't have an account? <a onclick="navigate('register')">Register here</a>
+          </div>
+        </div>
+      `,
+      register: `
+        <div class="auth-container">
+          <h2>Register</h2>
+          <div id="register-alert"></div>
+          <form onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="reg-name" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="reg-email" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="reg-password" placeholder="At least 6 characters" required minlength="6">
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="reg-role" required>
+                <option value="">Select your role</option>
+                <option value="student">Student</option>
+                <option value="evaluator">Evaluator</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <button type="submit" class="auth-btn"><span>Register</span></button>
+          </form>
+          <div class="switch-auth">
+            Already have an account? <a onclick="navigate('login')">Login here</a>
+          </div>
+        </div>
+      `,
+      forgot: `
+        <div class="auth-container">
+          <h2>Forgot Password</h2>
+          <div id="forgot-alert"></div>
+          <div id="forgot-step-1">
+            <p style="margin-bottom: 20px; text-align: center; color: rgba(255,255,255,0.8);">Enter your email address to reset your password</p>
+            <form onsubmit="handleForgotPassword(event)">
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="forgot-email" placeholder="your@email.com" required>
+              </div>
+              <button type="submit" class="auth-btn"><span>Reset Password</span></button>
+            </form>
+            <div class="switch-auth">
+              Remember your password? <a onclick="navigate('login')">Login here</a>
+            </div>
+          </div>
+          <div id="forgot-step-2" style="display: none;">
+            <form onsubmit="handleResetPassword(event)">
+              <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="new-password" placeholder="At least 6 characters" required minlength="6">
+              </div>
+              <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" id="confirm-password" placeholder="Re-enter new password" required minlength="6">
+              </div>
+              <button type="submit" class="auth-btn"><span>Update Password</span></button>
+            </form>
+          </div>
+        </div>
+      `,
+      contact: `
+        <h2>Contact Us</h2>
+        <div class="contact-item">
+          <span class="emoji-animate">📧</span>
+          <a href="mailto:srijaisree252@gmail.com">srijaisree252@gmail.com</a>
+        </div>
+        <div class="contact-item">
+          <span class="emoji-animate" style="animation-delay: 0.3s;">📞</span>
+          <a href="tel:+918015287996">+91 80152 87996</a>
+        </div>
+        <p style="margin-top:18px;">We're here to assist you 24/7.</p>
+      `
+    };
+
+    const content = document.getElementById("content");
+    const links = document.querySelectorAll("nav a");
+
+    // ===== NAVIGATION =====
+    function navigate(page) {
+      content.classList.remove("active");
+      setTimeout(() => {
+        content.innerHTML = pages[page];
+        content.classList.add("active");
+      }, 300);
+
+      links.forEach(a => a.classList.remove("active"));
+      document.querySelector(`[data-page='${page}']`).classList.add("active");
+    }
+
+    // Default home page
+    navigate("home");
+
+    // Add navigation handlers
+    links.forEach(link => {
+      link.addEventListener("click", () => navigate(link.dataset.page));
+    });
+
+    // ===== DARK MODE TOGGLE =====
+    const toggle = document.getElementById("mode-toggle");
+    toggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      toggle.textContent = document.body.classList.contains("dark") ? "☀" : "🌙";
+    });
+
+    // ===== SCROLL HEADER EFFECT =====
+    window.addEventListener("scroll", () => {
+      document.querySelector("header").classList.toggle("scrolled", window.scrollY > 50);
+    });
+
+    // ===== BACKEND API =====
+    const API_URL = 'http://localhost:5000/api';
+    let currentUser = null;
+
+    // ===== AUTHENTICATION HANDLERS =====
+    async function handleRegister(event) {
+      event.preventDefault();
+      const alertDiv = document.getElementById('register-alert');
+      
+      const name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+      const role = document.getElementById('reg-role').value;
+
+      alertDiv.innerHTML = '<div class="alert">Registering...</div>';
+
+      try {
+        const response = await fetch(`${API_URL}/auth/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, email, password, role })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          currentUser = data.user;
+          
+          alertDiv.innerHTML = '<div class="alert success">✅ Registration successful! Welcome, ' + data.user.name + '!</div>';
+          
+          setTimeout(() => {
+            showDashboard(data.user);
+          }, 1500);
+        } else {
+          alertDiv.innerHTML = '<div class="alert error">❌ ' + data.message + '</div>';
+        }
+      } catch (error) {
+        alertDiv.innerHTML = '<div class="alert error">❌ Connection error. Make sure the backend server is running.</div>';
+      }
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const alertDiv = document.getElementById('login-alert');
+      
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+
+      alertDiv.innerHTML = '<div class="alert">Logging in...</div>';
+
+      try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          currentUser = data.user;
+          
+          alertDiv.innerHTML = '<div class="alert success">✅ Login successful! Welcome back, ' + data.user.name + '!</div>';
+          
+          setTimeout(() => {
+            showDashboard(data.user);
+          }, 1500);
+        } else {
+          alertDiv.innerHTML = '<div class="alert error">❌ ' + data.message + '</div>';
+        }
+      } catch (error) {
+        alertDiv.innerHTML = '<div class="alert error">❌ Connection error. Make sure the backend server is running.</div>';
+      }
+    }
+
+    // Forgot Password - Step 1: Verify Email
+    let forgotEmail = '';
+    
+    async function handleForgotPassword(event) {
+      event.preventDefault();
+      const alertDiv = document.getElementById('forgot-alert');
+      const email = document.getElementById('forgot-email').value;
+      forgotEmail = email;
+
+      alertDiv.innerHTML = '<div class="alert">Verifying email...</div>';
+
+      try {
+        const response = await fetch(`${API_URL}/auth/forgot-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alertDiv.innerHTML = '<div class="alert success">✅ Email verified! Please enter your new password below.</div>';
+          
+          // Hide step 1, show step 2
+          document.getElementById('forgot-step-1').style.display = 'none';
+          document.getElementById('forgot-step-2').style.display = 'block';
+        } else {
+          alertDiv.innerHTML = '<div class="alert error">❌ ' + data.message + '</div>';
+        }
+      } catch (error) {
+        alertDiv.innerHTML = '<div class="alert error">❌ Connection error. Make sure the backend server is running.</div>';
+      }
+    }
+
+    // Forgot Password - Step 2: Reset Password
+    async function handleResetPassword(event) {
+      event.preventDefault();
+      const alertDiv = document.getElementById('forgot-alert');
+      
+      const newPassword = document.getElementById('new-password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+
+      if (newPassword !== confirmPassword) {
+        alertDiv.innerHTML = '<div class="alert error">❌ Passwords do not match!</div>';
+        return;
+      }
+
+      alertDiv.innerHTML = '<div class="alert">Resetting password...</div>';
+
+      try {
+        const response = await fetch(`${API_URL}/auth/reset-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ 
+            email: forgotEmail, 
+            newPassword 
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alertDiv.innerHTML = '<div class="alert success">✅ ' + data.message + '</div>';
+          
+          setTimeout(() => {
+            navigate('login');
+          }, 2000);
+        } else {
+          alertDiv.innerHTML = '<div class="alert error">❌ ' + data.message + '</div>';
+        }
+      } catch (error) {
+        alertDiv.innerHTML = '<div class="alert error">❌ Connection error. Make sure the backend server is running.</div>';
+      }
+    }
+
+    function showDashboard(user) {
+      content.classList.remove("active");
+      setTimeout(() => {
+        let dashboardContent = '';
+        
+        // Header common to all dashboards
+        const header = `
+          <div style="max-width: 1000px; width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 30px;">
+              <div>
+                <h2>Welcome, ${user.name}! 🎉</h2>
+                <p style="margin: 10px 0;">Role: <strong style="color: #ffd700;">${user.role.toUpperCase()}</strong> | Email: ${user.email}</p>
+              </div>
+              <button onclick="logout()" style="padding: 10px 25px; border-radius: 25px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; font-weight: 600; transition: all 0.3s;">
+                Logout
+              </button>
+            </div>
+        `;
+
+        // Role-specific dashboards
+        if (user.role === 'student') {
+          dashboardContent = header + `
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px;">
+              <div class="feature-card" style="margin: 0;">
+                <h3 style="margin-bottom: 15px;">📝 Submit Project</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: rgba(255,255,255,0.8);">Submit your new project for evaluation</p>
+                <button onclick="showProjectForm()" style="padding: 10px 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; width: 100%;">
+                  New Submission
+                </button>
+              </div>
+              <div class="feature-card" style="margin: 0;">
+                <h3 style="margin-bottom: 15px;">📊 My Projects</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: rgba(255,255,255,0.8);">View all your submissions</p>
+                <button onclick="loadMyProjects()" style="padding: 10px 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; width: 100%;">
+                  View Projects
+                </button>
+              </div>
+              <div class="feature-card" style="margin: 0;">
+                <h3 style="margin-bottom: 15px;">⭐ Evaluations</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: rgba(255,255,255,0.8);">Check your project grades</p>
+                <button onclick="loadMyEvaluations()" style="padding: 10px 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; width: 100%;">
+                  View Grades
+                </button>
+              </div>
+            </div>
+            <div id="dashboard-content" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 15px; padding: 25px;">
+              <p style="text-align: center; color: rgba(255,255,255,0.7);">Select an option above to get started</p>
+            </div>
+          </div>
+          `;
+        } else if (user.role === 'evaluator') {
+          dashboardContent = header + `
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px;">
+              <div class="feature-card" style="margin: 0;">
+                <h3 style="margin-bottom: 15px;">📋 Projects to Review</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: rgba(255,255,255,0.8);">View pending projects</p>
+                <button onclick="loadPendingProjects()" style="padding: 10px 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; width: 100%;">
+                  View Projects
+                </button>
+              </div>
+              <div class="feature-card" style="margin: 0;">
+                <h3 style="margin-bottom: 15px;">✅ My Evaluations</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: rgba(255,255,255,0.8);">Projects you've evaluated</p>
+                <button onclick="loadMyEvaluatedProjects()" style="padding: 10px 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; width: 100%;">
+                  View Evaluations
+                </button>
+              </div>
+              <div class="feature-card" style="margin: 0;">
+                <h3 style="margin-bottom: 15px;">📊 Statistics</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: rgba(255,255,255,0.8);">Your evaluation stats</p>
+                <button onclick="loadEvaluatorStats()" style="padding: 10px 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; width: 100%;">
+                  View Stats
+                </button>
+              </div>
+            </div>
+            <div id="dashboard-content" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 15px; padding: 25px;">
+              <p style="text-align: center; color: rgba(255,255,255,0.7);">Select an option above to get started</p>
+            </div>
+          </div>
+          `;
+        } else if (user.role === 'admin') {
+          dashboardContent = header + `
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+              <div class="feature-card" style="margin: 0; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">👥</div>
+                <h3 style="margin-bottom: 5px;">Users</h3>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #ffd700;" id="users-count">-</p>
+                <button onclick="loadAllUsers()" style="padding: 8px 15px; border-radius: 15px; border: none; background: rgba(255,255,255,0.2); color: #fff; cursor: pointer; font-size: 0.85rem; margin-top: 10px; width: 100%;">
+                  Manage Users
+                </button>
+              </div>
+              <div class="feature-card" style="margin: 0; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">�</div>
+                <h3 style="margin-bottom: 5px;">Projects</h3>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #ffd700;" id="projects-count">-</p>
+                <button onclick="loadAllProjects()" style="padding: 8px 15px; border-radius: 15px; border: none; background: rgba(255,255,255,0.2); color: #fff; cursor: pointer; font-size: 0.85rem; margin-top: 10px; width: 100%;">
+                  View All
+                </button>
+              </div>
+              <div class="feature-card" style="margin: 0; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">⏳</div>
+                <h3 style="margin-bottom: 5px;">Pending</h3>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #ffd700;" id="pending-count">-</p>
+                <button onclick="loadAdminPendingProjects()" style="padding: 8px 15px; border-radius: 15px; border: none; background: rgba(255,255,255,0.2); color: #fff; cursor: pointer; font-size: 0.85rem; margin-top: 10px; width: 100%;">
+                  View Pending
+                </button>
+              </div>
+              <div class="feature-card" style="margin: 0; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">📊</div>
+                <h3 style="margin-bottom: 5px;">Reports</h3>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #ffd700;" id="evaluated-count">-</p>
+                <button onclick="loadReports()" style="padding: 8px 15px; border-radius: 15px; border: none; background: rgba(255,255,255,0.2); color: #fff; cursor: pointer; font-size: 0.85rem; margin-top: 10px; width: 100%;">
+                  Generate
+                </button>
+              </div>
+            </div>
+            <div id="dashboard-content" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 15px; padding: 25px;">
+              <p style="text-align: center; color: rgba(255,255,255,0.7);">Admin Dashboard - Select an option above to manage the system</p>
+            </div>
+          </div>
+          `;
+        }
+
+        content.innerHTML = dashboardContent;
+        content.classList.add("active");
+        
+        // Load stats if admin
+        if (user.role === 'admin') {
+          loadAdminStats();
+        }
+      }, 300);
+    }
+
+    // Dashboard action functions
+    function showProjectForm() {
+      document.getElementById('dashboard-content').innerHTML = `
+        <h3 style="margin-bottom: 20px;">Submit New Project</h3>
+        <form onsubmit="submitProject(event)" id="project-form">
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Project Title *</label>
+            <input type="text" id="project-title" placeholder="Enter project title" required style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Description *</label>
+            <textarea id="project-description" placeholder="Describe your project" required rows="4" style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem; resize: vertical;"></textarea>
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Upload Project Files *</label>
+            <div style="position: relative;">
+              <input type="file" id="project-files" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.zip,.rar" required onchange="updateFileList()" style="display: none;">
+              <button type="button" onclick="document.getElementById('project-files').click()" style="width: 100%; padding: 15px; border: 2px dashed rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <span style="font-size: 1.5rem;">📁</span>
+                <span>Click to upload files (PDF, PPT, DOC, ZIP)</span>
+              </button>
+            </div>
+            <div id="file-list" style="margin-top: 10px; font-size: 0.85rem; color: rgba(255,255,255,0.7);"></div>
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Category</label>
+            <input type="text" id="project-category" placeholder="e.g., Web Development, AI, Mobile App" style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">GitHub Link (Optional)</label>
+            <input type="url" id="project-github" placeholder="https://github.com/..." style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Demo Link (Optional)</label>
+            <input type="url" id="project-demo" placeholder="https://..." style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <button type="submit" style="padding: 12px 30px; border-radius: 25px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; font-size: 1rem;">
+            Submit Project
+          </button>
+        </form>
+      `;
+    }
+    
+    function updateFileList() {
+      const fileInput = document.getElementById('project-files');
+      const fileList = document.getElementById('file-list');
+      
+      if (fileInput.files.length > 0) {
+        let filesHTML = '<div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);"><strong>Selected Files:</strong><ul style="margin: 5px 0; padding-left: 20px;">';
+        
+        for (let i = 0; i < fileInput.files.length; i++) {
+          const file = fileInput.files[i];
+          const fileSize = (file.size / 1024).toFixed(2); // Convert to KB
+          filesHTML += `<li>${file.name} (${fileSize} KB)</li>`;
+        }
+        
+        filesHTML += '</ul></div>';
+        fileList.innerHTML = filesHTML;
+      } else {
+        fileList.innerHTML = '';
+      }
+    }
+
+    async function submitProject(event) {
+      event.preventDefault();
+      const token = localStorage.getItem('token');
+      
+      // Get file input
+      const fileInput = document.getElementById('project-files');
+      const files = fileInput.files;
+      
+      // Create FormData for file upload
+      const formData = new FormData();
+      formData.append('title', document.getElementById('project-title').value);
+      formData.append('description', document.getElementById('project-description').value);
+      formData.append('category', document.getElementById('project-category').value);
+      formData.append('githubLink', document.getElementById('project-github').value);
+      formData.append('demoLink', document.getElementById('project-demo').value);
+      
+      // Add all selected files
+      for (let i = 0; i < files.length; i++) {
+        formData.append('files', files[i]);
+      }
+
+      // Show uploading message
+      document.getElementById('dashboard-content').innerHTML = `
+        <div style="text-align: center; padding: 40px;">
+          <div style="font-size: 3rem; margin-bottom: 20px;">⏳</div>
+          <h3>Uploading Project...</h3>
+          <p style="color: rgba(255,255,255,0.7);">Please wait while we upload your files</p>
+        </div>
+      `;
+
+      try {
+        const response = await fetch(`${API_URL}/student/submit`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+            // Don't set Content-Type, browser will set it with boundary for multipart/form-data
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('dashboard-content').innerHTML = `
+            <div style="text-align: center;">
+              <h3 style="color: #28a745; margin-bottom: 15px;">✅ Project Submitted Successfully!</h3>
+              <p>Your project "${document.getElementById('project-title')?.value || data.project?.title || 'project'}" has been submitted for evaluation.</p>
+              ${files.length > 0 ? `<p style="color: rgba(255,255,255,0.7); margin-top: 10px;">📁 ${files.length} file(s) uploaded successfully</p>` : ''}
+              <button onclick="loadMyProjects()" style="padding: 12px 30px; border-radius: 25px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; margin-top: 20px;">
+                View My Projects
+              </button>
+            </div>
+          `;
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (error) {
+        alert('Connection error. Please try again.');
+      }
+    }
+
+    async function loadMyProjects() {
+      const token = localStorage.getItem('token');
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Loading projects...</p>';
+      
+      try {
+        const response = await fetch(`${API_URL}/student/projects`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await response.json();
+        
+        if (data.success && data.projects.length > 0) {
+          let projectsHTML = '<h3 style="margin-bottom: 20px;">My Projects</h3><div style="display: grid; gap: 15px;">';
+          data.projects.forEach(project => {
+            projectsHTML += `
+              <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                <h4 style="margin-bottom: 10px; color: #ffd700;">${project.title}</h4>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;">${project.description}</p>
+                ${project.files && project.files.length > 0 ? `
+                  <div style="background: rgba(102,126,234,0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 2px solid rgba(102,126,234,0.3);">
+                    <strong style="font-size: 0.9rem; color: #ffd700; display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                      <span style="font-size: 1.2rem;">📎</span>
+                      <span>Your Uploaded Files (${project.files.length})</span>
+                    </strong>
+                    <div style="display: grid; gap: 10px;">
+                      ${project.files.map(file => {
+                        const encodedUrl = `${API_URL}${file.url.split('/').map(part => encodeURIComponent(part)).join('/')}`;
+                        return `
+                        <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); display: flex; justify-content: space-between; align-items: center;">
+                          <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                            <span style="font-size: 1.5rem;">📄</span>
+                            <div>
+                              <div style="font-weight: 600; color: #fff; font-size: 0.9rem;">${file.originalname}</div>
+                              <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">${(file.size / 1024).toFixed(2)} KB</div>
+                            </div>
+                          </div>
+                          <div style="display: flex; gap: 8px;">
+                            <button onclick="viewFile('${encodedUrl}', '${file.originalname}')" style="padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: transform 0.2s; border: none; cursor: pointer;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                              <span>👁️</span>
+                              <span>Open</span>
+                            </button>
+                            <a href="${encodedUrl}" download="${file.originalname}" style="padding: 8px 16px; background: rgba(40,167,69,0.8); color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                              <span>⬇️</span>
+                              <span>Download</span>
+                            </a>
+                          </div>
+                        </div>
+                      `}).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                  <span>📅 ${new Date(project.submittedAt).toLocaleDateString()}</span>
+                  <span>📊 Status: <strong>${project.status}</strong></span>
+                  ${project.finalGrade ? `<span>⭐ Grade: <strong>${project.finalGrade}</strong></span>` : ''}
+                </div>
+              </div>
+            `;
+          });
+          projectsHTML += '</div>';
+          document.getElementById('dashboard-content').innerHTML = projectsHTML;
+        } else {
+          document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">No projects found. Submit your first project!</p>';
+        }
+      } catch (error) {
+        document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading projects</p>';
+      }
+    }
+
+    function loadMyEvaluations() {
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Evaluations feature - View your grades and feedback here</p>';
+    }
+
+    async function loadPendingProjects() {
+      const token = localStorage.getItem('token');
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Loading pending projects for review...</p>';
+      
+      try {
+        const response = await fetch(`${API_URL}/evaluator/projects`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await response.json();
+        
+        if (data.success && data.projects.length > 0) {
+          let projectsHTML = '<h3 style="margin-bottom: 20px;">Projects Pending Review</h3><div style="display: grid; gap: 15px;">';
+          
+          data.projects.forEach(project => {
+            projectsHTML += `
+              <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                  <h4 style="color: #ffd700; margin: 0;">${project.title}</h4>
+                  <span style="background: ${project.status === 'pending' ? 'rgba(255,193,7,0.3)' : 'rgba(40,167,69,0.3)'}; padding: 5px 12px; border-radius: 15px; font-size: 0.8rem;">
+                    ${project.status.toUpperCase()}
+                  </span>
+                </div>
+                <p style="font-size: 0.9rem; margin-bottom: 10px; color: rgba(255,255,255,0.8);">${project.description}</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px; font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                  <span>👤 ${project.studentName || 'Student'}</span>
+                  <span>📧 ${project.studentEmail || 'N/A'}</span>
+                  <span>📅 ${new Date(project.submittedAt).toLocaleDateString()}</span>
+                  ${project.category ? `<span>🏷️ ${project.category}</span>` : ''}
+                </div>
+                ${project.files && project.files.length > 0 ? `
+                  <div style="background: rgba(102,126,234,0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 2px solid rgba(102,126,234,0.3);">
+                    <strong style="font-size: 0.9rem; color: #ffd700; display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                      <span style="font-size: 1.2rem;">📎</span>
+                      <span>Student Uploaded Files (${project.files.length})</span>
+                    </strong>
+                    <div style="display: grid; gap: 10px;">
+                      ${project.files.map(file => {
+                        const encodedUrl = `${API_URL}${file.url.split('/').map(part => encodeURIComponent(part)).join('/')}`;
+                        return `
+                        <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); display: flex; justify-content: space-between; align-items: center;">
+                          <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                            <span style="font-size: 1.5rem;">📄</span>
+                            <div>
+                              <div style="font-weight: 600; color: #fff; font-size: 0.9rem;">${file.originalname}</div>
+                              <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">${(file.size / 1024).toFixed(2)} KB</div>
+                            </div>
+                          </div>
+                          <div style="display: flex; gap: 8px;">
+                            <button onclick="viewFile('${encodedUrl}', '${file.originalname}')" style="padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: transform 0.2s; border: none; cursor: pointer;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                              <span>👁️</span>
+                              <span>Open</span>
+                            </button>
+                            <a href="${encodedUrl}" download="${file.originalname}" style="padding: 8px 16px; background: rgba(40,167,69,0.8); color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                              <span>⬇️</span>
+                              <span>Download</span>
+                            </a>
+                          </div>
+                        </div>
+                      `}).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+                ${project.githubLink || project.demoLink ? `
+                  <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    ${project.githubLink ? `<a href="${project.githubLink}" target="_blank" style="color: #ffd700; text-decoration: none; font-size: 0.85rem;">🔗 GitHub</a>` : ''}
+                    ${project.demoLink ? `<a href="${project.demoLink}" target="_blank" style="color: #ffd700; text-decoration: none; font-size: 0.85rem;">🌐 Demo</a>` : ''}
+                  </div>
+                ` : ''}
+                <button onclick="showEvaluationForm('${project._id}', '${project.title}')" style="padding: 10px 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; font-size: 0.9rem;">
+                  Evaluate Project
+                </button>
+              </div>
+            `;
+          });
+          
+          projectsHTML += '</div>';
+          document.getElementById('dashboard-content').innerHTML = projectsHTML;
+        } else {
+          document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">No pending projects to review at this time.</p>';
+        }
+      } catch (error) {
+        document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading projects. Make sure you\'re connected to the backend.</p>';
+      }
+    }
+
+    function showEvaluationForm(projectId, projectTitle) {
+      document.getElementById('dashboard-content').innerHTML = `
+        <h3 style="margin-bottom: 20px;">Evaluate: ${projectTitle}</h3>
+        <form onsubmit="submitEvaluation(event, '${projectId}')">
+          <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Innovation (Max: 20 points)</label>
+            <input type="number" id="eval-innovation" min="0" max="20" required style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Implementation (Max: 25 points)</label>
+            <input type="number" id="eval-implementation" min="0" max="25" required style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Functionality (Max: 25 points)</label>
+            <input type="number" id="eval-functionality" min="0" max="25" required style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Documentation (Max: 15 points)</label>
+            <input type="number" id="eval-documentation" min="0" max="15" required style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Presentation (Max: 15 points)</label>
+            <input type="number" id="eval-presentation" min="0" max="15" required style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Comments</label>
+            <textarea id="eval-comments" placeholder="Your feedback for the student" rows="4" required style="width: 100%; padding: 10px; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem; resize: vertical;"></textarea>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" style="padding: 12px 30px; border-radius: 25px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600; font-size: 1rem;">
+              Submit Evaluation
+            </button>
+            <button type="button" onclick="loadPendingProjects()" style="padding: 12px 30px; border-radius: 25px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; font-weight: 600; font-size: 1rem;">
+              Cancel
+            </button>
+          </div>
+        </form>
+      `;
+    }
+
+    async function submitEvaluation(event, projectId) {
+      event.preventDefault();
+      const token = localStorage.getItem('token');
+      
+      const evaluationData = {
+        criteria: {
+          innovation: parseInt(document.getElementById('eval-innovation').value),
+          implementation: parseInt(document.getElementById('eval-implementation').value),
+          functionality: parseInt(document.getElementById('eval-functionality').value),
+          documentation: parseInt(document.getElementById('eval-documentation').value),
+          presentation: parseInt(document.getElementById('eval-presentation').value)
+        },
+        comments: document.getElementById('eval-comments').value
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/evaluator/evaluate/${projectId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(evaluationData)
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('dashboard-content').innerHTML = `
+            <div style="text-align: center;">
+              <h3 style="color: #28a745; margin-bottom: 15px;">✅ Evaluation Submitted Successfully!</h3>
+              <p style="margin-bottom: 20px;">Your evaluation has been recorded.</p>
+              <button onclick="loadPendingProjects()" style="padding: 12px 30px; border-radius: 25px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-weight: 600;">
+                Back to Projects
+              </button>
+            </div>
+          `;
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (error) {
+        alert('Connection error. Please try again.');
+      }
+    }
+
+    function loadMyEvaluatedProjects() {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user'));
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Loading your evaluated projects...</p>';
+      
+      setTimeout(async () => {
+        try {
+          const response = await fetch(`${API_URL}/evaluator/projects`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          const data = await response.json();
+          
+          if (data.success) {
+            // Filter projects that this evaluator has evaluated
+            const evaluatedProjects = data.projects.filter(p => 
+              p.evaluations && p.evaluations.some(e => e.evaluatorEmail === user.email)
+            );
+            
+            if (evaluatedProjects.length > 0) {
+              let projectsHTML = '<h3 style="margin-bottom: 20px;">Projects You Have Evaluated</h3><div style="display: grid; gap: 15px;">';
+              
+              evaluatedProjects.forEach(project => {
+                const myEval = project.evaluations.find(e => e.evaluatorEmail === user.email);
+                projectsHTML += `
+                  <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                      <h4 style="color: #ffd700; margin: 0;">${project.title}</h4>
+                      <span style="background: rgba(40,167,69,0.3); padding: 5px 12px; border-radius: 15px; font-size: 0.8rem;">
+                        EVALUATED
+                      </span>
+                    </div>
+                    <p style="font-size: 0.9rem; margin-bottom: 10px; color: rgba(255,255,255,0.8);">${project.description}</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px; font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                      <span>👤 ${project.studentName}</span>
+                      <span>📅 ${new Date(project.submittedAt).toLocaleDateString()}</span>
+                    </div>
+                    <div style="background: rgba(255,215,0,0.1); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,215,0,0.3);">
+                      <h5 style="margin-bottom: 10px; color: #ffd700;">Your Evaluation</h5>
+                      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; font-size: 0.85rem; margin-bottom: 10px;">
+                        <span>💡 Innovation: ${myEval.criteria.innovation}/20</span>
+                        <span>⚙️ Implementation: ${myEval.criteria.implementation}/25</span>
+                        <span>✨ Functionality: ${myEval.criteria.functionality}/25</span>
+                        <span>📝 Documentation: ${myEval.criteria.documentation}/15</span>
+                        <span>🎤 Presentation: ${myEval.criteria.presentation}/15</span>
+                      </div>
+                      <div style="font-size: 1rem; font-weight: 600; margin-top: 10px;">
+                        <span>Total Score: ${myEval.totalScore}/100</span> | 
+                        <span style="color: #ffd700;">Grade: ${myEval.grade}</span>
+                      </div>
+                      ${myEval.comments ? `<p style="margin-top: 10px; font-size: 0.85rem; font-style: italic;">"${myEval.comments}"</p>` : ''}
+                    </div>
+                  </div>
+                `;
+              });
+              
+              projectsHTML += '</div>';
+              document.getElementById('dashboard-content').innerHTML = projectsHTML;
+            } else {
+              document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">You haven\'t evaluated any projects yet.</p>';
+            }
+          } else {
+            document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading projects</p>';
+          }
+        } catch (error) {
+          document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Connection error</p>';
+        }
+      }, 100);
+    }
+
+    function loadEvaluatorStats() {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user'));
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Loading your statistics...</p>';
+      
+      setTimeout(async () => {
+        try {
+          const response = await fetch(`${API_URL}/evaluator/projects`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          const data = await response.json();
+          
+          if (data.success) {
+            // Calculate statistics
+            const evaluatedProjects = data.projects.filter(p => 
+              p.evaluations && p.evaluations.some(e => e.evaluatorEmail === user.email)
+            );
+            
+            const totalEvaluations = evaluatedProjects.length;
+            let totalScore = 0;
+            let gradeDistribution = { 'A+': 0, 'A': 0, 'B+': 0, 'B': 0, 'C+': 0, 'C': 0, 'D': 0, 'F': 0 };
+            
+            evaluatedProjects.forEach(project => {
+              const myEval = project.evaluations.find(e => e.evaluatorEmail === user.email);
+              if (myEval) {
+                totalScore += myEval.totalScore;
+                gradeDistribution[myEval.grade] = (gradeDistribution[myEval.grade] || 0) + 1;
+              }
+            });
+            
+            const avgScore = totalEvaluations > 0 ? (totalScore / totalEvaluations).toFixed(2) : 0;
+            
+            let statsHTML = `
+              <h3 style="margin-bottom: 20px;">Your Evaluation Statistics</h3>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                <div class="feature-card" style="margin: 0; text-align: center;">
+                  <div style="font-size: 2.5rem; margin-bottom: 10px;">📊</div>
+                  <h4 style="margin-bottom: 5px;">Total Evaluations</h4>
+                  <p style="font-size: 2rem; font-weight: 700; color: #ffd700;">${totalEvaluations}</p>
+                </div>
+                <div class="feature-card" style="margin: 0; text-align: center;">
+                  <div style="font-size: 2.5rem; margin-bottom: 10px;">⭐</div>
+                  <h4 style="margin-bottom: 5px;">Average Score</h4>
+                  <p style="font-size: 2rem; font-weight: 700; color: #ffd700;">${avgScore}/100</p>
+                </div>
+              </div>
+              <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px;">
+                <h4 style="margin-bottom: 15px;">Grade Distribution</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px;">
+            `;
+            
+            Object.keys(gradeDistribution).forEach(grade => {
+              if (gradeDistribution[grade] > 0) {
+                statsHTML += `
+                  <div style="background: rgba(255,215,0,0.1); padding: 10px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 1.2rem; font-weight: 600; color: #ffd700;">${grade}</div>
+                    <div style="font-size: 0.9rem;">${gradeDistribution[grade]} project${gradeDistribution[grade] > 1 ? 's' : ''}</div>
+                  </div>
+                `;
+              }
+            });
+            
+            statsHTML += `
+                </div>
+              </div>
+            `;
+            
+            document.getElementById('dashboard-content').innerHTML = statsHTML;
+          } else {
+            document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading statistics</p>';
+          }
+        } catch (error) {
+          document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Connection error</p>';
+        }
+      }, 100);
+    }
+
+    function loadMyEvaluations() {
+      const token = localStorage.getItem('token');
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Loading your evaluations...</p>';
+      
+      setTimeout(async () => {
+        try {
+          const response = await fetch(`${API_URL}/student/projects`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          const data = await response.json();
+          
+          if (data.success && data.projects.length > 0) {
+            const evaluatedProjects = data.projects.filter(p => p.status === 'evaluated' && p.evaluations && p.evaluations.length > 0);
+            
+            if (evaluatedProjects.length > 0) {
+              let evalsHTML = '<h3 style="margin-bottom: 20px;">Your Project Evaluations & Grades</h3><div style="display: grid; gap: 15px;">';
+              
+              evaluatedProjects.forEach(project => {
+                evalsHTML += `
+                  <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                      <h4 style="color: #ffd700; margin: 0;">${project.title}</h4>
+                      <div style="text-align: right;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #ffd700;">${project.finalGrade}</div>
+                        <div style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">${project.finalScore}/100</div>
+                      </div>
+                    </div>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px; color: rgba(255,255,255,0.8);">${project.description}</p>
+                `;
+                
+                project.evaluations.forEach((eval, index) => {
+                  evalsHTML += `
+                    <div style="background: rgba(40,167,69,0.1); padding: 15px; border-radius: 8px; border: 1px solid rgba(40,167,69,0.3); margin-bottom: 10px;">
+                      <h5 style="margin-bottom: 10px; color: #28a745;">Evaluation ${index + 1} by ${eval.evaluatorName}</h5>
+                      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; font-size: 0.85rem; margin-bottom: 10px;">
+                        <span>💡 Innovation: ${eval.criteria.innovation}/20</span>
+                        <span>⚙️ Implementation: ${eval.criteria.implementation}/25</span>
+                        <span>✨ Functionality: ${eval.criteria.functionality}/25</span>
+                        <span>📝 Documentation: ${eval.criteria.documentation}/15</span>
+                        <span>🎤 Presentation: ${eval.criteria.presentation}/15</span>
+                      </div>
+                      <div style="font-size: 1rem; font-weight: 600; margin-bottom: 10px;">
+                        Score: ${eval.totalScore}/100 | Grade: ${eval.grade}
+                      </div>
+                      ${eval.comments ? `
+                        <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 5px;">
+                          <strong>Feedback:</strong> ${eval.comments}
+                        </div>
+                      ` : ''}
+                      <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 10px;">
+                        Evaluated on ${new Date(eval.evaluatedAt).toLocaleString()}
+                      </div>
+                    </div>
+                  `;
+                });
+                
+                evalsHTML += `</div>`;
+              });
+              
+              evalsHTML += '</div>';
+              document.getElementById('dashboard-content').innerHTML = evalsHTML;
+            } else {
+              document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">None of your projects have been evaluated yet.</p>';
+            }
+          } else {
+            document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">No projects found. Submit a project to get evaluated!</p>';
+          }
+        } catch (error) {
+          document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading evaluations</p>';
+        }
+      }, 100);
+    }
+
+    function loadAllUsers() {
+      const token = localStorage.getItem('token');
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Loading all users...</p>';
+      
+      setTimeout(async () => {
+        try {
+          const response = await fetch(`${API_URL}/admin/users`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          const data = await response.json();
+          
+          if (data.success && data.users.length > 0) {
+            let usersHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0;">User Management (${data.count} users)</h3>
+              </div>
+              <div style="display: grid; gap: 15px;">
+            `;
+            
+            // Group users by role
+            const students = data.users.filter(u => u.role === 'student');
+            const evaluators = data.users.filter(u => u.role === 'evaluator');
+            const admins = data.users.filter(u => u.role === 'admin');
+            
+            // Display Admins
+            if (admins.length > 0) {
+              usersHTML += `<h4 style="margin-top: 20px; margin-bottom: 10px; color: #ffd700;">👑 Administrators (${admins.length})</h4>`;
+              admins.forEach(user => {
+                usersHTML += `
+                  <div style="background: rgba(255,215,0,0.1); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,215,0,0.3);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                      <div>
+                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 5px;">${user.name}</div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">📧 ${user.email}</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          ${user.department ? `🏢 ${user.department}` : ''}
+                        </div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          ${user.phone ? `📞 ${user.phone}` : ''}
+                        </div>
+                      </div>
+                      <div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          📅 Joined: ${new Date(user.createdAt).toLocaleDateString()}
+                        </div>
+                        <div>
+                          <span style="background: ${user.isActive ? 'rgba(40,167,69,0.3)' : 'rgba(220,53,69,0.3)'}; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem;">
+                            ${user.isActive ? '✅ Active' : '❌ Inactive'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              });
+            }
+            
+            // Display Evaluators
+            if (evaluators.length > 0) {
+              usersHTML += `<h4 style="margin-top: 20px; margin-bottom: 10px; color: #ffd700;">👨‍🏫 Evaluators (${evaluators.length})</h4>`;
+              evaluators.forEach(user => {
+                usersHTML += `
+                  <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                      <div>
+                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 5px;">${user.name}</div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">📧 ${user.email}</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          ${user.department ? `🏢 ${user.department}` : ''}
+                        </div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          ${user.phone ? `📞 ${user.phone}` : ''}
+                        </div>
+                      </div>
+                      <div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          📅 Joined: ${new Date(user.createdAt).toLocaleDateString()}
+                        </div>
+                        <div>
+                          <span style="background: ${user.isActive ? 'rgba(40,167,69,0.3)' : 'rgba(220,53,69,0.3)'}; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem;">
+                            ${user.isActive ? '✅ Active' : '❌ Inactive'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              });
+            }
+            
+            // Display Students
+            if (students.length > 0) {
+              usersHTML += `<h4 style="margin-top: 20px; margin-bottom: 10px; color: #ffd700;">🎓 Students (${students.length})</h4>`;
+              students.forEach(user => {
+                usersHTML += `
+                  <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                      <div>
+                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 5px;">${user.name}</div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">📧 ${user.email}</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          ${user.rollNumber ? `🎫 Roll: ${user.rollNumber}` : ''}
+                        </div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          ${user.department ? `🏢 ${user.department}` : ''}
+                        </div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          ${user.phone ? `📞 ${user.phone}` : ''}
+                        </div>
+                      </div>
+                      <div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                          📅 Joined: ${new Date(user.createdAt).toLocaleDateString()}
+                        </div>
+                        <div>
+                          <span style="background: ${user.isActive ? 'rgba(40,167,69,0.3)' : 'rgba(220,53,69,0.3)'}; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem;">
+                            ${user.isActive ? '✅ Active' : '❌ Inactive'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              });
+            }
+            
+            usersHTML += '</div>';
+            document.getElementById('dashboard-content').innerHTML = usersHTML;
+          } else {
+            document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">No users found in the system.</p>';
+          }
+        } catch (error) {
+          document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading users. Make sure you have admin access.</p>';
+        }
+      }, 100);
+    }
+
+    async function loadAllProjects() {
+      const token = localStorage.getItem('token');
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Loading all projects...</p>';
+      
+      try {
+        const response = await fetch(`${API_URL}/evaluator/projects`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await response.json();
+        
+        if (data.success && data.projects.length > 0) {
+          let projectsHTML = '<h3 style="margin-bottom: 20px;">All Projects Overview</h3><div style="display: grid; gap: 15px;">';
+          
+          data.projects.forEach(project => {
+            const statusColor = project.status === 'pending' ? 'rgba(255,193,7,0.3)' : 
+                               project.status === 'evaluated' ? 'rgba(40,167,69,0.3)' : 
+                               'rgba(220,53,69,0.3)';
+            
+            projectsHTML += `
+              <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                  <h4 style="color: #ffd700; margin: 0;">${project.title}</h4>
+                  <span style="background: ${statusColor}; padding: 5px 12px; border-radius: 15px; font-size: 0.8rem;">
+                    ${project.status.toUpperCase()}
+                  </span>
+                </div>
+                <p style="font-size: 0.9rem; margin-bottom: 10px; color: rgba(255,255,255,0.8);">${project.description}</p>
+                ${project.files && project.files.length > 0 ? `
+                  <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                    <strong style="font-size: 0.8rem; color: rgba(255,255,255,0.9);">📎 Files (${project.files.length}):</strong>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+                      ${project.files.map(file => {
+                        const encodedUrl = `${API_URL}${file.url.split('/').map(part => encodeURIComponent(part)).join('/')}`;
+                        return `
+                        <div style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: rgba(255,255,255,0.05); border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
+                          <span style="font-size: 0.75rem;">📄</span>
+                          <span style="color: rgba(255,255,255,0.9); font-size: 0.75rem;">${file.originalname}</span>
+                          <button onclick="viewFile('${encodedUrl}', '${file.originalname}')" style="padding: 2px 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border: none; border-radius: 3px; font-size: 0.7rem; cursor: pointer; margin-left: 4px;">Open</button>
+                          <a href="${encodedUrl}" download="${file.originalname}" style="padding: 2px 8px; background: rgba(40,167,69,0.8); color: #fff; text-decoration: none; border-radius: 3px; font-size: 0.7rem;">⬇️</a>
+                        </div>
+                      `}).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                  <span>👤 ${project.studentName}</span>
+                  <span>📧 ${project.studentEmail}</span>
+                  <span>📅 ${new Date(project.submittedAt).toLocaleDateString()}</span>
+                  ${project.finalGrade ? `<span>⭐ Grade: ${project.finalGrade} (${project.finalScore}/100)</span>` : ''}
+                </div>
+              </div>
+            `;
+          });
+          
+          projectsHTML += '</div>';
+          document.getElementById('dashboard-content').innerHTML = projectsHTML;
+        } else {
+          document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">No projects in the system yet.</p>';
+        }
+      } catch (error) {
+        document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading projects</p>';
+      }
+    }
+
+    async function loadAdminPendingProjects() {
+      const token = localStorage.getItem('token');
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Loading pending projects...</p>';
+      
+      try {
+        const response = await fetch(`${API_URL}/evaluator/projects`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await response.json();
+        
+        if (data.success && data.projects.length > 0) {
+          // Filter only pending projects
+          const pendingProjects = data.projects.filter(p => p.status === 'pending');
+          
+          if (pendingProjects.length > 0) {
+            let projectsHTML = `<h3 style="margin-bottom: 20px;">⏳ Pending Projects (${pendingProjects.length})</h3><div style="display: grid; gap: 15px;">`;
+            
+            pendingProjects.forEach(project => {
+              projectsHTML += `
+                <div style="background: rgba(255,193,7,0.1); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,193,7,0.3);">
+                  <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                    <h4 style="color: #ffd700; margin: 0;">${project.title}</h4>
+                    <span style="background: rgba(255,193,7,0.3); padding: 5px 12px; border-radius: 15px; font-size: 0.8rem;">
+                      ⏳ PENDING
+                    </span>
+                  </div>
+                  <p style="font-size: 0.9rem; margin-bottom: 10px; color: rgba(255,255,255,0.8);">${project.description}</p>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px; font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                    <span>👤 ${project.studentName}</span>
+                    <span>📧 ${project.studentEmail}</span>
+                    <span>📅 ${new Date(project.submittedAt).toLocaleDateString()}</span>
+                    ${project.category ? `<span>🏷️ ${project.category}</span>` : ''}
+                  </div>
+                  ${project.files && project.files.length > 0 ? `
+                    <div style="background: rgba(102,126,234,0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 2px solid rgba(102,126,234,0.3);">
+                      <strong style="font-size: 0.9rem; color: #ffd700; display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 1.2rem;">📎</span>
+                        <span>Project Files (${project.files.length})</span>
+                      </strong>
+                      <div style="display: grid; gap: 10px;">
+                        ${project.files.map(file => {
+                          const encodedUrl = `${API_URL}${file.url.split('/').map(part => encodeURIComponent(part)).join('/')}`;
+                          return `
+                          <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                              <span style="font-size: 1.5rem;">📄</span>
+                              <div>
+                                <div style="font-weight: 600; color: #fff; font-size: 0.9rem;">${file.originalname}</div>
+                                <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">${(file.size / 1024).toFixed(2)} KB</div>
+                              </div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                              <button onclick="viewFile('${encodedUrl}', '${file.originalname}')" style="padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: transform 0.2s; border: none; cursor: pointer;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <span>👁️</span>
+                                <span>Open</span>
+                              </button>
+                              <a href="${encodedUrl}" download="${file.originalname}" style="padding: 8px 16px; background: rgba(40,167,69,0.8); color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <span>⬇️</span>
+                                <span>Download</span>
+                              </a>
+                            </div>
+                          </div>
+                        `}).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                  ${project.githubLink || project.demoLink ? `
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                      ${project.githubLink ? `<a href="${project.githubLink}" target="_blank" style="color: #ffd700; text-decoration: none; font-size: 0.85rem;">🔗 GitHub</a>` : ''}
+                      ${project.demoLink ? `<a href="${project.demoLink}" target="_blank" style="color: #ffd700; text-decoration: none; font-size: 0.85rem;">🌐 Demo</a>` : ''}
+                    </div>
+                  ` : ''}
+                  <div style="display: flex; gap: 10px; font-size: 0.8rem; padding: 10px; background: rgba(255,193,7,0.2); border-radius: 8px;">
+                    <span>⚠️</span>
+                    <span style="color: rgba(255,255,255,0.9);">This project is waiting for an evaluator to review and grade it.</span>
+                  </div>
+                </div>
+              `;
+            });
+            
+            projectsHTML += '</div>';
+            document.getElementById('dashboard-content').innerHTML = projectsHTML;
+          } else {
+            document.getElementById('dashboard-content').innerHTML = `
+              <div style="text-align: center; padding: 40px;">
+                <div style="font-size: 4rem; margin-bottom: 20px;">✅</div>
+                <h3 style="margin-bottom: 10px;">No Pending Projects</h3>
+                <p style="color: rgba(255,255,255,0.7);">All submitted projects have been evaluated!</p>
+              </div>
+            `;
+          }
+        } else {
+          document.getElementById('dashboard-content').innerHTML = `
+            <div style="text-align: center; padding: 40px;">
+              <div style="font-size: 4rem; margin-bottom: 20px;">📭</div>
+              <h3 style="margin-bottom: 10px;">No Projects Yet</h3>
+              <p style="color: rgba(255,255,255,0.7);">No projects have been submitted to the system.</p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading pending projects. Make sure you\'re connected to the backend.</p>';
+      }
+    }
+
+    function loadReports() {
+      const token = localStorage.getItem('token');
+      document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center;">Generating reports...</p>';
+      
+      setTimeout(async () => {
+        try {
+          const response = await fetch(`${API_URL}/admin/dashboard`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          const data = await response.json();
+          
+          if (data.success) {
+            const stats = data.statistics;
+            let reportsHTML = `
+              <h3 style="margin-bottom: 20px;">System Reports & Analytics</h3>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                <div class="feature-card" style="margin: 0; text-align: center;">
+                  <div style="font-size: 2.5rem; margin-bottom: 10px;">👥</div>
+                  <h4 style="margin-bottom: 5px;">Total Users</h4>
+                  <p style="font-size: 2rem; font-weight: 700; color: #ffd700;">${stats.totalUsers}</p>
+                </div>
+                <div class="feature-card" style="margin: 0; text-align: center;">
+                  <div style="font-size: 2.5rem; margin-bottom: 10px;">🎓</div>
+                  <h4 style="margin-bottom: 5px;">Students</h4>
+                  <p style="font-size: 2rem; font-weight: 700; color: #ffd700;">${stats.totalStudents}</p>
+                </div>
+                <div class="feature-card" style="margin: 0; text-align: center;">
+                  <div style="font-size: 2.5rem; margin-bottom: 10px;">👨‍🏫</div>
+                  <h4 style="margin-bottom: 5px;">Evaluators</h4>
+                  <p style="font-size: 2rem; font-weight: 700; color: #ffd700;">${stats.totalEvaluators}</p>
+                </div>
+                <div class="feature-card" style="margin: 0; text-align: center;">
+                  <div style="font-size: 2.5rem; margin-bottom: 10px;">📁</div>
+                  <h4 style="margin-bottom: 5px;">Total Projects</h4>
+                  <p style="font-size: 2rem; font-weight: 700; color: #ffd700;">${stats.totalProjects}</p>
+                </div>
+                <div class="feature-card" style="margin: 0; text-align: center;">
+                  <div style="font-size: 2.5rem; margin-bottom: 10px;">⏳</div>
+                  <h4 style="margin-bottom: 5px;">Pending</h4>
+                  <p style="font-size: 2rem; font-weight: 700; color: #ffd700;">${stats.pendingProjects}</p>
+                </div>
+                <div class="feature-card" style="margin: 0; text-align: center;">
+                  <div style="font-size: 2.5rem; margin-bottom: 10px;">✅</div>
+                  <h4 style="margin-bottom: 5px;">Evaluated</h4>
+                  <p style="font-size: 2rem; font-weight: 700; color: #ffd700;">${stats.evaluatedProjects}</p>
+                </div>
+              </div>
+              ${data.recentProjects && data.recentProjects.length > 0 ? `
+                <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px;">
+                  <h4 style="margin-bottom: 15px;">Recent Project Submissions</h4>
+                  <div style="display: grid; gap: 10px;">
+                    ${data.recentProjects.map(p => `
+                      <div style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                          <div>
+                            <strong>${p.title}</strong>
+                            <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">by ${p.studentName}</div>
+                          </div>
+                          <span style="background: ${p.status === 'pending' ? 'rgba(255,193,7,0.3)' : 'rgba(40,167,69,0.3)'}; padding: 5px 10px; border-radius: 12px; font-size: 0.75rem;">
+                            ${p.status.toUpperCase()}
+                          </span>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            `;
+            document.getElementById('dashboard-content').innerHTML = reportsHTML;
+          } else {
+            document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Error loading reports</p>';
+          }
+        } catch (error) {
+          document.getElementById('dashboard-content').innerHTML = '<p style="text-align: center; color: #dc3545;">Connection error</p>';
+        }
+      }, 100);
+    }
+
+    async function loadAdminStats() {
+      const token = localStorage.getItem('token');
+      try {
+        // Get admin dashboard stats
+        const response = await fetch(`${API_URL}/admin/dashboard`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          console.log('Admin stats loaded:', data.statistics);
+          
+          // Update user count
+          const usersCountElement = document.getElementById('users-count');
+          if (usersCountElement && data.statistics.totalUsers !== undefined) {
+            usersCountElement.textContent = data.statistics.totalUsers;
+          }
+        }
+        
+        // Get all projects to count pending and total
+        const projectsResponse = await fetch(`${API_URL}/evaluator/projects`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const projectsData = await projectsResponse.json();
+        
+        if (projectsData.success && projectsData.projects) {
+          const allProjects = projectsData.projects;
+          const pendingCount = allProjects.filter(p => p.status === 'pending').length;
+          const evaluatedCount = allProjects.filter(p => p.status === 'evaluated').length;
+          
+          // Update projects count
+          const projectsCountElement = document.getElementById('projects-count');
+          if (projectsCountElement) {
+            projectsCountElement.textContent = allProjects.length;
+          }
+          
+          // Update pending count
+          const pendingCountElement = document.getElementById('pending-count');
+          if (pendingCountElement) {
+            pendingCountElement.textContent = pendingCount;
+          }
+          
+          // Update evaluated count
+          const evaluatedCountElement = document.getElementById('evaluated-count');
+          if (evaluatedCountElement) {
+            evaluatedCountElement.textContent = evaluatedCount;
+          }
+        }
+      } catch (error) {
+        console.error('Error loading admin stats');
+      }
+    }
+
+    // Helper function to view files properly
+    function viewFile(url, filename) {
+      const ext = filename.split('.').pop().toLowerCase();
+      
+      // For Office files (PPT, DOC), try to download as browser can't view them directly
+      if (ext === 'ppt' || ext === 'pptx' || ext === 'doc' || ext === 'docx' || ext === 'zip' || ext === 'rar') {
+        // Create temporary download link
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Show message to user
+        alert(`📄 Downloading "${filename}"...\n\nThe file will be downloaded to your computer. Please open it with the appropriate application (Microsoft PowerPoint, Word, etc.)`);
+      } else {
+        // For PDF and other viewable files, open in new tab
+        window.open(url, '_blank');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      currentUser = null;
+      navigate('home');
+    }
+
+    // Check if user is already logged in
+    window.addEventListener('load', () => {
+      const token = localStorage.getItem('token');
+      const user = localStorage.getItem('user');
+      if (token && user) {
+        currentUser = JSON.parse(user);
+      }
+    });
+  </script>
+</body>
+</html>

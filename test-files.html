@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test File Downloads</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background: #1a1a2e;
+            color: white;
+        }
+        .test-box {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        button, a {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        button:hover, a:hover {
+            background: #764ba2;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 File Upload/Download Test</h1>
+    
+    <div class="test-box">
+        <h2>Test 1: Direct File Link</h2>
+        <p>Test if files are accessible from the server:</p>
+        <a href="http://localhost:5000/uploads/1761901737178-483416394-927624BEE062 - MIDHUNBALAJI D - Project Report - Model Report.docx" target="_blank">
+            📄 Open File in New Tab
+        </a>
+        <a href="http://localhost:5000/uploads/1761901737178-483416394-927624BEE062 - MIDHUNBALAJI D - Project Report - Model Report.docx" download>
+            ⬇️ Download File
+        </a>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 2: Fetch Projects with Files</h2>
+        <p>Get projects from API and display files:</p>
+        <button onclick="testFetchProjects()">Fetch Projects</button>
+        <div id="project-result" class="result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 3: Upload New File</h2>
+        <form onsubmit="testUpload(event)">
+            <input type="file" id="test-file" accept=".pdf,.ppt,.pptx,.doc,.docx">
+            <button type="submit">Upload Test File</button>
+        </form>
+        <div id="upload-result" class="result"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        async function testFetchProjects() {
+            const resultDiv = document.getElementById('project-result');
+            resultDiv.innerHTML = 'Loading...';
+            
+            try {
+                // Get token from localStorage (you need to login first)
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    resultDiv.innerHTML = '❌ No token found. Please login first in the main app.';
+                    return;
+                }
+
+                const response = await fetch(`${API_URL}/evaluator/projects`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const data = await response.json();
+                
+                if (data.success && data.projects.length > 0) {
+                    let html = `<h3>✅ Found ${data.projects.length} projects</h3>`;
+                    
+                    data.projects.forEach(project => {
+                        html += `<div style="margin: 10px 0; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 5px;">`;
+                        html += `<strong>${project.title}</strong><br>`;
+                        
+                        if (project.files && project.files.length > 0) {
+                            html += `<div style="margin-top: 10px;">📎 Files (${project.files.length}):</div>`;
+                            project.files.forEach(file => {
+                                const fileUrl = `http://localhost:5000${file.url}`;
+                                html += `
+                                    <div style="margin: 5px 0; padding: 5px; background: rgba(0,0,0,0.2);">
+                                        📄 ${file.originalname} (${(file.size/1024).toFixed(2)} KB)<br>
+                                        URL: ${fileUrl}<br>
+                                        <a href="${fileUrl}" target="_blank" style="font-size: 0.9rem;">Open</a> | 
+                                        <a href="${fileUrl}" download style="font-size: 0.9rem;">Download</a>
+                                    </div>
+                                `;
+                            });
+                        } else {
+                            html += `<div style="color: #999;">No files uploaded</div>`;
+                        }
+                        
+                        html += `</div>`;
+                    });
+                    
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = '❌ No projects found or error: ' + (data.message || 'Unknown error');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '❌ Error: ' + error.message;
+            }
+        }
+
+        async function testUpload(event) {
+            event.preventDefault();
+            const resultDiv = document.getElementById('upload-result');
+            const fileInput = document.getElementById('test-file');
+            
+            if (!fileInput.files.length) {
+                resultDiv.innerHTML = '❌ Please select a file';
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            if (!token) {
+                resultDiv.innerHTML = '❌ No token found. Please login first in the main app.';
+                return;
+            }
+
+            resultDiv.innerHTML = 'Uploading...';
+
+            const formData = new FormData();
+            formData.append('title', 'Test Upload');
+            formData.append('description', 'Testing file upload');
+            formData.append('category', 'Test');
+            formData.append('files', fileInput.files[0]);
+
+            try {
+                const response = await fetch(`${API_URL}/student/submit`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `✅ Upload successful! Files: ${data.filesUploaded}`;
+                } else {
+                    resultDiv.innerHTML = `❌ Upload failed: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

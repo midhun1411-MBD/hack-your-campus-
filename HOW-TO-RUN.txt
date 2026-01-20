@@ -1,0 +1,77 @@
+==============================================
+   HOW TO RUN THE FULL STACK APPLICATION
+==============================================
+
+STEP 1: Start MongoDB
+----------------------
+Option A: If MongoDB is installed as a service
+   net start MongoDB
+
+Option B: If MongoDB is installed manually
+   Open a new terminal and run:
+   mongod
+
+Option C: Don't have MongoDB?
+   Download from: https://www.mongodb.com/try/download/community
+   OR use MongoDB Atlas (cloud): https://www.mongodb.com/cloud/atlas
+
+
+STEP 2: Start Backend Server  
+-----------------------------
+Open PowerShell in the backend folder and run:
+   cd "c:\Users\midhu\OneDrive\Desktop\HACK YOUR CAMPUS\backend"
+   node server.js
+
+You should see:
+   🚀 Server running on port 5000
+   📡 API URL: http://localhost:5000
+   ✅ MongoDB connected successfully
+
+
+STEP 3: Open Frontend
+----------------------
+Double-click:
+   index.html
+
+Or run:
+   start index.html
+
+
+QUICK START (All-in-One)
+-------------------------
+Double-click: start-fullstack.bat
+
+
+TROUBLESHOOTING
+---------------
+❌ Backend shows "Offline" (red circle)
+   → Backend server is not running
+   → Run: node server.js in backend folder
+
+❌ MongoDB connection error
+   → MongoDB is not running
+   → Start MongoDB service or mongod
+
+❌ Port 5000 already in use
+   → Kill the process: taskkill /F /PID [PID]
+   → Find PID: netstat -ano | findstr :5000
+
+❌ CORS errors in browser console
+   → Backend CORS is configured for localhost
+   → Make sure you're opening from file:// or localhost
+
+
+FEATURES TO TEST
+----------------
+1. Register new user (Student/Evaluator/Admin)
+2. Login with credentials
+3. View role-specific dashboard
+4. Students: Submit projects
+5. Evaluators: Review and grade projects
+6. Admins: View statistics and manage users
+
+
+CONTACT
+-------
+Email: srijaisree252@gmail.com
+Phone: +91 80152 87996
